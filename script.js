@@ -59,3 +59,32 @@ reviewButtons.forEach((button, index) => {
     });
   });
 });
+
+const contactForm = document.querySelector('#contact-form');
+const formStatus = document.querySelector('#form-status');
+contactForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const submitButton = contactForm.querySelector('button[type="submit"]');
+  const submitLabel = submitButton.querySelector('.submit-label');
+  submitButton.disabled = true;
+  submitLabel.textContent = 'Sending…';
+  formStatus.textContent = '';
+  formStatus.classList.remove('error');
+
+  try {
+    const response = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      body: new FormData(contactForm)
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.message || 'Message could not be sent.');
+    formStatus.textContent = 'Thanks for reaching out! Your message has been sent.';
+    contactForm.reset();
+  } catch (error) {
+    formStatus.textContent = error.message || 'Something went wrong. Please try again.';
+    formStatus.classList.add('error');
+  } finally {
+    submitButton.disabled = false;
+    submitLabel.textContent = 'Send your message';
+  }
+});
